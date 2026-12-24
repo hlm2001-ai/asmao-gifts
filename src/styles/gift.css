@@ -43,7 +43,7 @@ body.still { overflow: hidden; }
 .still .window { height: var(--view); }
 .stage { position: relative; padding-top: calc(108 * var(--u)); will-change: transform; }
 .stack { position: relative; width: calc(344 * var(--u)); margin: 0 auto; z-index: 2; }
-.pocket { clip-path: inset(-400px -400px 0 -400px); }
+.pocket { position: relative; clip-path: inset(-400px -400px 0 -400px); }
 .letter { width: calc(330 * var(--u)); min-height: calc(560 * var(--u)); margin: 0 auto; padding: calc(130 * var(--u)) calc(38 * var(--u)) calc(64 * var(--u)); text-align: center; will-change: transform; }
 .letter .bow { position: absolute; width: calc(196 * var(--u)); top: calc(-62 * var(--u)); left: 50%; margin-left: calc(-98 * var(--u)); }
 .letter h1 { font-size: calc(38 * var(--u)); white-space: nowrap; overflow: hidden; }
@@ -51,6 +51,13 @@ body.still { overflow: hidden; }
 .letter .words.long { font-size: calc(19.5 * var(--u)); }
 .letter .sign { font-size: calc(18.5 * var(--u)); margin-top: calc(6 * var(--u)); }
 .letter .by { font-size: calc(30 * var(--u)); white-space: nowrap; overflow: hidden; }
+
+.letter > .words, .letter > .orn, .letter > .sign, .letter > .by { transition: opacity 1.6s ease, filter 1.6s ease; }
+.letter > .orn { transition-delay: .7s; } .letter > .sign { transition-delay: 1s; } .letter > .by { transition-delay: 1.3s; }
+.letter.blank > .words, .letter.blank > .orn, .letter.blank > .sign, .letter.blank > .by { opacity: 0; filter: blur(5px); transition: none; }
+.namecard { position: absolute !important; bottom: 0; left: 50%; width: calc(262 * var(--u)); margin-left: calc(-131 * var(--u)); padding: calc(24 * var(--u)) calc(26 * var(--u)) calc(42 * var(--u)); text-align: center; will-change: transform; }
+.namecard .body { font-size: calc(20 * var(--u)); line-height: 1.4; }
+.namecard .name { font-size: calc(54 * var(--u)); line-height: 1.5; white-space: nowrap; overflow: hidden; }
 
 .envelope { position: relative; z-index: 2; width: 100%; height: calc(246 * var(--u)); margin-top: calc(-22 * var(--u)); }
 .envelope .paper { position: absolute; width: calc(436.6 * var(--u)); height: auto; max-width: none; left: calc(-46.3 * var(--u)); top: calc(-49 * var(--u)); right: auto; }

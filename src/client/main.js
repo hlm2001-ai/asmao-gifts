@@ -63,6 +63,11 @@ function letter() {
     h('p', { class: 'body sign' }, words.sign[gift.occasion]), h('p', { class: 'head by', dir: 'auto' }, gift.from)), 14, 16);
 }
 
+/** The small card that leaves the envelope first. It carries the name and nothing else. */
+function nameCard() {
+  return edge(h('div', { class: 'namecard', 'aria-hidden': 'true' }, h('p', { class: 'body' }, t().to), h('p', { class: 'head name', dir: 'auto' }, gift.to), ornament()), 12, 13);
+}
+
 function qr(url) {
   const { modules: { data, size } } = QRCode.create(url, { errorCorrectionLevel: 'H' }), c = (size - 1) / 2; let d = '';
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (data[y * size + x] && !(Math.abs(x - c) <= 3 && Math.abs(y - c) <= 3)) d += `M${x} ${y}h1v1h-1z`;
@@ -96,8 +101,8 @@ function render() {
   if (!gift) return home();
   dropConfetti(); run++;
   const words = t();
-  el = { letter: letter(), envelope: envelope() };
-  el.pocket = h('div', { class: 'pocket' }, el.letter);
+  el = { letter: letter(), envelope: envelope(), name: nameCard() };
+  el.pocket = h('div', { class: 'pocket' }, el.letter, el.name);
   el.stack = h('div', { class: 'stack' }, el.pocket, el.envelope);
   el.stage = h('div', { class: 'stage' }, el.stack,
     edge(h('aside', { class: 'aside' }, logo(), h('p', { class: 'head' }, words.gift), ornament(), h('p', { class: 'body' }, words.touch)), 16, 18), keepsakes());
@@ -106,7 +111,7 @@ function render() {
   el.arrive = arrival();
   app.replaceChildren(el.window, el.arrive, bar());
   for (const line of app.querySelectorAll('.name, .letter h1, .by, .low')) fit(line);
-  if (stageName === 'read') { document.body.className = 'opened'; showAfter(); el.arrive.remove(); }
+  if (stageName === 'read') { document.body.className = 'opened'; showAfter(); el.arrive.remove(); el.name.remove(); }
   else { document.body.className = 'still'; pose(); if (stageName === 'sealed') { el.arrive.remove(); el.envelope.classList.add('sealed-breath'); } else { el.window.inert = true; stageName = 'arrive'; } setTimeout(makeConfetti, 900); }
 }
 const showAfter = () => { el.envelope.querySelector('.before').classList.add('off'); el.envelope.querySelector('.after').classList.remove('off'); };
@@ -117,7 +122,8 @@ const envelopeTop = () => el.stack.offsetTop + el.envelope.offsetTop;
 const camera = (y) => `translateY(${y.toFixed(1)}px)`;
 /** Resting pose: the letter is hidden inside and the envelope sits in the middle of the screen. */
 function pose() {
-  el.hidden = el.letter.offsetHeight + 70 * unit();
+  el.hidden = el.letter.offsetHeight + 70 * unit(); el.letter.classList.add('blank');
+  el.name.style.transform = camera(el.name.offsetHeight + 40 * unit());
   el.letter.style.transform = camera(el.hidden);
   el.centre = viewHeight() / 2 - (envelopeTop() + el.envelope.offsetHeight / 2);
   el.stage.style.transform = camera(el.centre);
@@ -156,7 +162,7 @@ async function buildConfetti(mine) {
 const shift = () => new DOMMatrix(getComputedStyle(el.stack).transform).m41;
 function dropConfetti() { build++; confetti?.dispose(); confetti = null; document.querySelector('canvas.confetti')?.remove(); }
 
-const RISE = 'cubic-bezier(.3,.12,.3,1)';
+const RISE = 'cubic-bezier(.4,.05,.3,1)';
 async function open() {
   if (stageName !== 'sealed') return;
   stageName = 'opening';
@@ -167,20 +173,25 @@ async function open() {
   el.envelope.querySelector('.wax').animate([{ transform: 'scale(1)' }, { transform: 'scale(.955)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
   if (!preview && giftId) fetch(`/api/gifts/${giftId}/opened`, { method: 'POST', keepalive: true }).catch(() => {});
 
-  // The envelope lowers a little, then the paper comes out slowly with the music.
+  // First the envelope lowers a little and a small card rises out of it, slowly, with the name alone.
   const burstView = view * .6 - envelopeTop();
   glide(el.stage, camera(burstView), 1500, 'cubic-bezier(.45,.05,.3,1)'); keepAside(-burstView, 1500);
   await wait(calm ? 0 : 650); if (gone()) return;
   showAfter(); sound('paper');
-  const peek = el.letter.offsetHeight - 210 * u;
-  el.letter.style.transform = camera(el.letter.offsetHeight + 12 * u);
-  const first = glide(el.letter, camera(Math.max(0, peek)), 4600, 'cubic-bezier(.4,.05,.65,.92)');
-  await wait(calm ? 0 : 900); await Promise.race([confettiReady, wait(1500)]); if (gone()) return;
+  const rising = glide(el.name, camera(0), 3400, 'cubic-bezier(.35,.08,.3,1)');
+  await wait(calm ? 0 : 800); await Promise.race([confettiReady, wait(1500)]); if (gone()) return;
   confetti?.play(); if (confetti) sound('burst');
-  await first; if (gone()) return;
+  await rising; await wait(1300); if (gone()) return;
 
-  // The rest of the letter follows, and the view travels up with it.
-  const travel = 3400 + Math.min(2400, el.letter.offsetHeight * 1.6);
+  // The name comes closer and dissolves, and the letter follows.
+  el.name.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 10 : 1000, easing: 'ease-in', fill: 'forwards' });
+  glide(el.name, `translateY(${(-70 * u).toFixed(1)}px) scale(1.2)`, 1050, 'cubic-bezier(.5,0,.6,1)').then(() => el.name.remove());
+  await wait(calm ? 0 : 650); if (gone()) return;
+  sound('paper'); el.letter.style.transform = camera(el.letter.offsetHeight + 30 * u);
+
+  // The view travels up with the letter; its words appear once it is nearly in place.
+  const travel = 4200 + Math.min(2000, el.letter.offsetHeight * 1.2);
+  setTimeout(() => el.letter.classList.remove('blank'), calm ? 0 : travel * .55);
   glide(el.letter, 'none', travel, RISE);
   keepAside(0, travel);
   await glide(el.stage, 'none', travel, RISE); if (gone()) return;
