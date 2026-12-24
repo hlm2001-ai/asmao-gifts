@@ -264,7 +264,7 @@ async function start() {
   }
   prepareMusic(gift.music === 'none' ? null : BUILTIN_MUSIC.includes(gift.music) ? `/music/${gift.music}.mp3` : `/media/${gift.music}`);
   for (const src of [...['', '-front', '-lid', '-in', '-flap'].map((part) => `/art/${gift.envelope}${part}.webp`), sealUrl(gift.to)]) new Image().src = src;
-  await Promise.race([Promise.all(['600 40px "El Messiri"', '500 20px "Mirza"'].map((f) => document.fonts.load(f, 'هديةA'))), wait(2500)]).catch(() => {});
+  await Promise.race([Promise.all(['600 40px "Marhey"', '400 20px "Marhey"'].map((f) => document.fonts.load(f, 'هديةA'))), wait(2500)]).catch(() => {});
   render();
 }
 start();

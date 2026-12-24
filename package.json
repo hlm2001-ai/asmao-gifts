@@ -18,8 +18,7 @@
     }
   },
   "dependencies": {
-    "@fontsource/el-messiri": "^5.3.1",
-    "@fontsource/mirza": "^5.3.1",
+    "@fontsource/marhey": "^5.3.1",
     "qrcode": "^1.5.4",
     "three": "^0.188.0"
   },

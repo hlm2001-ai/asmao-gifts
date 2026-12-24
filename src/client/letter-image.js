@@ -7,10 +7,10 @@ const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload 
 export async function letterImage(gift, dir) {
   const words = t();
   const [cloth, bow, logo] = await Promise.all([load('/art/cloth.webp'), load('/art/bow.webp'), load('/art/logo.webp')]);
-  await Promise.all(['600 60px "El Messiri"', '500 60px "Mirza"'].map((f) => document.fonts.load(f, `${gift.message}${gift.to}A`)));
+  await Promise.all(['600 60px "Marhey"', '400 60px "Marhey"'].map((f) => document.fonts.load(f, `${gift.message}${gift.to}A`)));
   const W = 1080, X = 90, CW = W - 2 * X, inner = CW - 180, c = document.createElement('canvas'), g = c.getContext('2d');
-  const size = gift.message.length > 600 ? 38 : gift.message.length > 280 ? 44 : 52, lead = size * 1.75;
-  g.font = `500 ${size}px "Mirza"`;
+  const size = gift.message.length > 600 ? 34 : gift.message.length > 280 ? 40 : 47, lead = size * 1.75;
+  g.font = `400 ${size}px "Marhey"`;
   const lines = [];
   for (const para of gift.message.split('\n')) {
     let row = '';
@@ -32,11 +32,11 @@ export async function letterImage(gift, dir) {
     if (w > max) g.font = font.replace(/(\d+)px/, (_, n) => `${Math.floor(n * max / w)}px`);
     g.fillText(value, W / 2, y);
   };
-  text(`${words.to} ${gift.to}`, top + 420, '600 88px "El Messiri"', '#B8460C');
-  lines.forEach((row, i) => text(row, body + 50 + i * lead, `500 ${size}px "Mirza"`, '#542408', inner + 20));
+  text(`${words.to} ${gift.to}`, top + 420, '600 88px "Marhey"', '#B8460C');
+  lines.forEach((row, i) => text(row, body + 50 + i * lead, `400 ${size}px "Marhey"`, '#542408', inner + 20));
   const end = body + 50 + lines.length * lead;
-  text(words.sign[gift.occasion], end + 34, '500 44px "Mirza"', '#542408');
-  text(gift.from, end + 118, '600 70px "El Messiri"', '#B8460C');
+  text(words.sign[gift.occasion], end + 34, '400 40px "Marhey"', '#542408');
+  text(gift.from, end + 118, '600 70px "Marhey"', '#B8460C');
   g.drawImage(logo, W / 2 - 80, end + 160, 160, 160 * logo.height / logo.width);
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('image'))), 'image/jpeg', .92));
 }
