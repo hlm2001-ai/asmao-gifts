@@ -156,6 +156,7 @@ async function buildConfetti(mine) {
 const shift = () => new DOMMatrix(getComputedStyle(el.stack).transform).m41;
 function dropConfetti() { build++; confetti?.dispose(); confetti = null; document.querySelector('canvas.confetti')?.remove(); }
 
+const RISE = 'cubic-bezier(.3,.12,.3,1)';
 async function open() {
   if (stageName !== 'sealed') return;
   stageName = 'opening';
@@ -173,21 +174,21 @@ async function open() {
   showAfter(); sound('paper');
   const peek = el.letter.offsetHeight - 210 * u;
   el.letter.style.transform = camera(el.letter.offsetHeight + 12 * u);
-  const first = glide(el.letter, camera(Math.max(0, peek)), 4200, 'cubic-bezier(.33,.02,.35,1)');
+  const first = glide(el.letter, camera(Math.max(0, peek)), 4600, 'cubic-bezier(.4,.05,.65,.92)');
   await wait(calm ? 0 : 900); await Promise.race([confettiReady, wait(1500)]); if (gone()) return;
   confetti?.play(); if (confetti) sound('burst'); musicLevel(.85, 3);
-  await first; await wait(calm ? 0 : 500); if (gone()) return;
+  await first; if (gone()) return;
 
   // The rest of the letter follows, and the view travels up with it.
-  const travel = 3600 + Math.min(2400, el.letter.offsetHeight * 1.6);
-  glide(el.letter, 'none', travel, 'cubic-bezier(.4,.02,.25,1)');
+  const travel = 3400 + Math.min(2400, el.letter.offsetHeight * 1.6);
+  glide(el.letter, 'none', travel, RISE);
   keepAside(0, travel);
-  await glide(el.stage, 'none', travel, 'cubic-bezier(.4,.02,.25,1)'); if (gone()) return;
+  await glide(el.stage, 'none', travel, RISE); if (gone()) return;
   el.stage.style.transform = ''; el.letter.style.transform = '';
   stageName = 'read'; document.body.classList.remove('still'); musicLevel(.5, 6);
   const heading = el.letter.querySelector('h1'); heading.tabIndex = -1; heading.style.outline = 'none'; heading.focus({ preventScroll: true });
 
-  function keepAside(y, duration) { const a = el.stage.querySelector('.aside'); if (a.offsetWidth) glide(a, camera(y), duration, duration > 3000 ? 'cubic-bezier(.4,.02,.25,1)' : 'cubic-bezier(.45,.05,.3,1)'); }
+  function keepAside(y, duration) { const a = el.stage.querySelector('.aside'); if (a.offsetWidth) glide(a, camera(y), duration, duration > 3000 ? RISE : 'cubic-bezier(.45,.05,.3,1)'); }
 }
 
 function again() { scrollTo({ top: 0, behavior: 'instant' }); stageName = 'arrive'; rewindMusic(); sound('soft'); render(); }
