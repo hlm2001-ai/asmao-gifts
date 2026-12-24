@@ -68,7 +68,7 @@ async function route(request, env, ctx) {
   if (rest[0] === 'gifts' && rest[1]) {
     if (rest.length === 2 && read) return json(await store.publicGift(env, rest[1]));
     if (rest.length === 3 && rest[2] === 'opened' && method === 'POST') {
-      if (!(await isAdmin(request, env))) await store.markOpened(env, rest[1]); // the shop's own checks do not count
+      await store.markOpened(env, rest[1]);
       return json({ ok: true });
     }
   }

@@ -59,15 +59,16 @@ test('a gift is saved, read, edited and deleted', async () => {
   assert.equal((await call('GET', `/api/gifts/${made.id}`, { as: null })).status, 404);
 });
 
-test('a link reaches one gift only, and only real openings count', async () => {
+test('a link reaches one gift only, and touching its seal marks it opened', async () => {
   const one = await make({ to: 'أ' });
   assert.equal((await call('GET', '/api/gifts', { as: null })).status, 404);
   assert.equal((await call('GET', '/api/gifts/%27%20OR%201=1', { as: null })).status, 404);
-  await call('POST', `/api/gifts/${one.id}/opened`);
-  assert.equal((await (await call('GET', `/api/admin/gifts/${one.id}`)).json()).openedAt, null);
+  await call('GET', `/api/gifts/${one.id}`, { as: null });
+  assert.equal((await (await call('GET', `/api/admin/gifts/${one.id}`)).json()).openedAt, null); // loading the link is not opening it
   await call('POST', `/api/gifts/${one.id}/opened`, { as: null });
+  await call('POST', `/api/gifts/${one.id}/opened`); // the shop's own opening counts as well
   const now = await (await call('GET', `/api/admin/gifts/${one.id}`)).json();
-  assert.equal(now.opens, 1); assert.ok(now.openedAt);
+  assert.equal(now.opens, 2); assert.ok(now.openedAt);
 });
 
 test('wrong values are refused with a clear reason', async () => {
