@@ -60,7 +60,7 @@ const musicUrl = (id) => (id === 'none' ? null : BUILTIN_MUSIC.includes(id) ? `/
 
 // ---- signing in
 function signIn(note = '') {
-  silence(); document.title = `${s().panel} · ASMAO GIFTS`; document.querySelectorAll('dialog').forEach((d) => d.close());
+  refresh = null; silence(); document.title = `${s().panel} · ASMAO GIFTS`; document.querySelectorAll('dialog').forEach((d) => d.close());
   const input = h('input', { id: 'password', type: 'password', autocomplete: 'current-password', required: true, dir: 'ltr' }), problem = h('p', { class: 'problem', role: 'alert' }, note);
   const peek = button(s().show, 'link', () => { const on = input.type === 'password'; input.type = on ? 'text' : 'password'; peek.textContent = on ? s().hide : s().show; });
   const go = h('button', { type: 'submit', class: 'primary' }, s().signIn);
@@ -75,6 +75,7 @@ function switchLang() { setLang(lang === 'en' ? 'ar' : 'en'); }
 
 // ---- frame
 function frame(active, title, content, tools) {
+  if (active !== 'gifts' || title !== s().gifts) refresh = null;
   silence(); document.title = `${title} · ASMAO GIFTS`;
   const nav = (key, label, href) => h('a', { href, ...(active === key ? { 'aria-current': 'page' } : {}) }, label);
   const badge = scallop(h('a', { class: 'badge', href: '#/gifts' }, logo()), { bump: 10, inset: 5, edge: '#FFF8E6', fill: '#FFF8E6' });
@@ -88,8 +89,9 @@ function frame(active, title, content, tools) {
 const empty = (title, hint, action) => h('div', { class: 'empty' }, h('h2', {}, title), h('p', {}, hint), action);
 
 // ---- gifts
+let refresh = null; // set only while the list of gifts is on screen
 async function giftsPage() {
-  const gifts = await api('GET', 'gifts'), place = h('div', { class: 'gifts' });
+  let gifts = await api('GET', 'gifts'), edits = 0; const place = h('div', { class: 'gifts' });
   const search = h('input', { type: 'search', placeholder: s().search, 'aria-label': s().search, oninput: () => draw() });
   const norm = (v) => v.normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
   const draw = () => {
@@ -100,10 +102,15 @@ async function giftsPage() {
       h('tbody', {}, list.map((g) => h('tr', {}, h('td', { class: 'who' }, h('bdi', {}, g.to)), h('td', { 'data-label': s().from }, h('bdi', {}, g.from)), h('td', {}, words().occasion[g.occasion]), h('td', {}, day(g.created)),
         h('td', { class: 'state' }, h('span', { class: `pill${g.openedAt ? '' : ' wait'}` }, g.openedAt ? s().opened : s().unopened)),
         h('td', { class: 'acts' }, h('a', { href: whatsapp(g), target: '_blank', rel: 'noopener' }, s().whatsapp), button(s().copy, '', () => copy(linkOf(g.id))), h('a', { href: linkOf(g.id), target: '_blank' }, s().view), h('a', { href: `#/edit/${g.id}` }, s().editShort),
-          button(s().remove, 'danger', () => confirmDelete(s().deleteGift(g.to), s().deleteGiftHint, async () => { await api('DELETE', `gifts/${g.id}`); gifts.splice(gifts.indexOf(g), 1); draw(); }))))))));
+          button(s().remove, 'danger', () => confirmDelete(s().deleteGift(g.to), s().deleteGiftHint, async () => { await api('DELETE', `gifts/${g.id}`); edits++; gifts = gifts.filter((x) => x.id !== g.id); draw(); }))))))));
   };
   draw();
-  return () => frame('gifts', s().gifts, place, [search, h('a', { class: 'primary', href: '#/new' }, s().create)]);
+  const update = async () => {
+    const before = edits, fresh = await api('GET', 'gifts');
+    if (refresh !== update || edits !== before || document.querySelector('dialog[open]') || JSON.stringify(fresh) === JSON.stringify(gifts)) return;
+    gifts = fresh; draw();
+  };
+  return () => { refresh = update; frame('gifts', s().gifts, place, [search, h('a', { class: 'primary', href: '#/new' }, s().create)]); };
 }
 
 // ---- sounds
@@ -255,5 +262,11 @@ async function route() {
     frame('gifts', s().gifts, empty(say(error), '', button(s().retry, 'primary', route)));
   }
 }
+/** Keeps the opened state current: on coming back to the page, and every 20 seconds while it is in view. */
+async function keepCurrent() {
+  if (!refresh || document.hidden) return;
+  try { await refresh(); } catch (error) { if (error.code === 'signed_out' && refresh) signIn(say(error)); }
+}
+document.addEventListener('visibilitychange', keepCurrent); addEventListener('pageshow', (e) => { if (e.persisted) keepCurrent(); }); setInterval(keepCurrent, 20000);
 addEventListener('hashchange', route);
 setLang(lang); route();
