@@ -6,15 +6,13 @@
 
 ## النشر على Cloudflare
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hlm2001-ai/asmao-gifts)
+1. من Cloudflare: Workers & Pages، ثم Create، ثم Import a repository، ثم اختيار هذا المستودع. يجب أن يكون تطبيق Cloudflare مثبّتًا على حساب GitHub حتى تصل التحديثات تلقائيًا.
+2. أمر البناء `npm run build`، وأمر النشر `npx wrangler deploy`. تُنشأ قاعدة البيانات ومخزن الملفات تلقائيًا.
+3. بعد النشر: Settings، ثم Runtime variables and secrets، ثم إضافة `ADMIN_PASSWORD` من نوع Secret، 10 أحرف على الأقل. متغيرات قسم Builds لا تصل إلى الموقع.
+4. اللوحة على عنوان الموقع نفسه مع `/admin` في آخره.
+5. لاستخدام نطاق خاص: تبويب Domains.
 
-1. اضغط الزر أعلاه، وسجّل الدخول إلى Cloudflare وGitHub.
-2. عند طلب `ADMIN_PASSWORD` اكتب كلمة مرور قوية للوحة، 10 أحرف على الأقل. لا تشاركها مع أحد.
-3. اضغط Deploy. تُنشأ قاعدة البيانات ومخزن الملفات تلقائيًا.
-4. بعد انتهاء النشر يظهر رابط الموقع. اللوحة على العنوان نفسه مع `/admin` في آخره.
-5. لاستخدام نطاق خاص: من إعدادات الـWorker في Cloudflare، ثم Domains.
-
-لتغيير كلمة المرور لاحقًا: إعدادات الـWorker، ثم Variables and Secrets، ثم `ADMIN_PASSWORD`. التغيير يُخرج كل الأجهزة المسجّلة.
+لتغيير كلمة المرور لاحقًا: إعدادات الـWorker، ثم Runtime variables and secrets، ثم `ADMIN_PASSWORD`. التغيير يُخرج كل الأجهزة المسجّلة.
 
 ## استخدام اللوحة
 
@@ -34,7 +32,7 @@
 
 Interactive digital gifts: a sealed envelope engraved with the recipient's initial, a letter that rises slowly out of it with music and paper confetti, and a private dashboard for the shop.
 
-**Deploy:** use the button above, choose an `ADMIN_PASSWORD` of at least 10 characters, and open `/admin` on the address you get. The database (D1) and file store (KV) are created on the first deploy; tables are created on the first request.
+**Deploy:** import this repository in Cloudflare (Workers & Pages), with build command `npm run build` and deploy command `npx wrangler deploy`. Then add `ADMIN_PASSWORD` (at least 10 characters) as a Secret under Settings → Runtime variables and secrets; build variables do not reach the site. Open `/admin` on the address you get. The database (D1) and file store (KV) are created on the first deploy; tables are created on the first request. The Cloudflare GitHub app must be installed for later pushes to deploy on their own.
 
 **From a terminal:**
 
