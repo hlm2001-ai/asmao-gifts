@@ -118,6 +118,12 @@ canvas.confetti { position: absolute; z-index: 5; left: 0; pointer-events: none;
 .actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .actions .button { width: min(100%, calc(270 * var(--u))); }
 .actions p { min-height: 1.6em; font-size: 15px; }
+.shop { margin-top: calc(14 * var(--u)); text-align: center; }
+.shop .body { font-size: calc(20 * var(--u)); margin: 0 0 10px; }
+.shop div { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.shop .button { gap: 8px; min-width: 0; min-height: 48px; margin: 0; padding: 4px 18px; font-size: max(16px, calc(16 * var(--u))); }
+.more .shop .button { background: var(--cream); border-color: var(--cream); color: var(--orange); }
+.arrive .shop { margin-top: calc(22 * var(--u)); }
 .foot { margin-top: calc(26 * var(--u)); letter-spacing: 3px; font-size: 14px; direction: ltr; }
 
 /* wide screens: the envelope on one side, the brand card on the other */

@@ -1,6 +1,6 @@
 import '../styles/gift.css';
 import QRCode from 'qrcode';
-import { BUILTIN_MUSIC, sealUrl } from '../shared/options.js';
+import { BUILTIN_MUSIC, sealUrl, SHOP } from '../shared/options.js';
 import { isMuted, prepareMusic, setMuted, sound, startMusic, stopMusic, unlockSound } from './audio.js';
 import { fit, h, icon, wait } from './dom.js';
 import { dateParts, lang, setLang, t } from './i18n.js';
@@ -21,6 +21,14 @@ const logo = () => picture('/art/logo.webp', 'logo', 'ASMAO GIFTS', 872, 929);
 const SOUND_ON = '<path d="M4 10v4h3.5L12 18V6L7.500 10H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/>';
 const SOUND_OFF = '<path d="M4 10v4h3.500L12 18V6L7.500 10H4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>';
 
+const INSTAGRAM = '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>';
+const WHATSAPP = '<path d="M3.800 20.200l1.200-4.100a8.300 8.300 0 1 1 3.100 3z"/><path d="M9 8.300c.3-.6 1-.6 1.300 0l.6 1.300c.1.300 0 .6-.2.800l-.5.500c.6 1.300 1.600 2.300 2.900 2.900l.5-.5c.2-.2.5-.3.8-.2l1.300.6c.6.300.6 1 .1 1.400-.8.800-1.800.9-2.900.5-2-.8-3.700-2.500-4.400-4.400-.3-1.100-.2-2.100.5-2.900z" fill="currentColor" stroke="none"/>';
+/** The shop's own pages, open to anyone who has the gift or lands on the home page. */
+function shopLinks() {
+  const link = (name, paths) => h('a', { class: 'button', href: SHOP[name], target: '_blank', rel: 'noopener' }, icon(paths, 22), t()[name]);
+  return h('nav', { class: 'shop', 'aria-label': t().shop }, h('p', { class: 'body' }, t().shop), h('div', {}, link('instagram', INSTAGRAM), link('whatsapp', WHATSAPP)));
+}
+
 let gift, stageName = 'arrive', confetti, confettiReady, build = 0, run = 0;
 
 function bar(withSound = true) {
@@ -32,7 +40,7 @@ function bar(withSound = true) {
 
 function plainCard(title, hint, action) {
   document.body.className = 'still';
-  const card = h('div', { class: 'tag' }, logo(), h('h1', { class: 'head small' }, title), h('p', { class: 'body' }, hint), action);
+  const card = h('div', { class: 'tag' }, logo(), h('h1', { class: 'head small' }, title), h('p', { class: 'body' }, hint), action, shopLinks());
   app.replaceChildren(bar(false), h('section', { class: 'arrive cloth' }, edge(card, 14, 16)));
 }
 
@@ -98,6 +106,7 @@ function keepsakes() {
   };
   return h('section', { class: 'more cloth-dark' }, photos, song,
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button light', onclick: again }, words.again), h('button', { type: 'button', class: 'button line', onclick: keep }, words.keep), status),
+    shopLinks(),
     h('p', { class: 'foot' }, 'ASMAO GIFTS'));
 }
 
