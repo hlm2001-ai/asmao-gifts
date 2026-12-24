@@ -2,6 +2,7 @@ import '../styles/admin.css';
 import { BUILTIN_MUSIC, DEFAULT_MUSIC, ENVELOPES, LIMITS, OCCASIONS, cleanYouTube, sealLetter, sealUrl } from '../shared/options.js';
 import { fit, h, icon } from '../client/dom.js';
 import { lang, setLang, t as words } from '../client/i18n.js';
+import { maker } from '../client/maker.js';
 import { scallop } from '../client/scallop.js';
 import { ApiError, api, shrinkPhoto, upload } from './api.js';
 import { READY } from './messages.js';
@@ -67,7 +68,7 @@ function signIn(note = '') {
     e.preventDefault(); go.disabled = true; problem.textContent = '';
     try { await api('POST', 'login', { password: input.value }); await route(); } catch (error) { problem.textContent = say(error); go.disabled = false; input.select(); }
   } }, h('img', { class: 'bow', src: '/art/bow.webp', alt: '', width: '800', height: '800' }), logo(), h('h1', {}, s().panel),
-  h('div', { class: 'label' }, h('label', { for: 'password' }, s().password), peek), input, problem, go, button(s().other, 'link centre', () => { switchLang(); signIn(); }));
+  h('div', { class: 'label' }, h('label', { for: 'password' }, s().password), peek), input, problem, go, button(s().other, 'link centre', () => { switchLang(); signIn(); }), maker());
   app.className = 'door cloth'; app.replaceChildren(scallop(form, { bump: 14, inset: 16 })); input.focus();
 }
 function switchLang() { setLang(lang === 'en' ? 'ar' : 'en'); }
@@ -81,7 +82,7 @@ function frame(active, title, content, tools) {
   app.replaceChildren(
     h('header', { class: 'side cloth-dark' }, badge, h('nav', {}, nav('gifts', s().gifts, '#/gifts'), nav('new', s().create, '#/new'), nav('sounds', s().sounds, '#/sounds')),
       h('div', { class: 'ends' }, button(s().other, 'plain', () => { switchLang(); route(); }), button(s().signOut, 'plain', async () => { try { await api('POST', 'logout'); } catch (e) { return toast(say(e)); } sessionStorage.removeItem('asmao-draft'); signIn(); }))),
-    h('main', {}, h('div', { class: 'top' }, h('h1', { tabindex: '-1' }, title), tools), content));
+    h('main', {}, h('div', { class: 'top' }, h('h1', { tabindex: '-1' }, title), tools), content, maker()));
   scrollTo(0, 0);
 }
 const empty = (title, hint, action) => h('div', { class: 'empty' }, h('h2', {}, title), h('p', {}, hint), action);

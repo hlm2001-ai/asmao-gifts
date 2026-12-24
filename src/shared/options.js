@@ -5,6 +5,7 @@ export const BUILTIN_MUSIC = Array.from({ length: 11 }, (_, i) => `track-${Strin
 export const DEFAULT_MUSIC = BUILTIN_MUSIC[0];
 /** Where customers reach the shop. */
 export const SHOP = { instagram: 'https://www.instagram.com/asmao_.om', whatsapp: 'https://wa.me/96872480588' };
+export const MAKER = { name: 'HLM Verse', year: 2026, handle: '@thehlmverse', url: 'https://www.instagram.com/thehlmverse' };
 export const LIMITS = { name: 40, message: 1200, caption: 40, sound: 60, photos: 6, audioBytes: 20 * 1024 * 1024, imageBytes: 5 * 1024 * 1024 };
 
 const SEAL = new Set([...'ابتثجحخدذرزسشصضطظعغفقكلمنهويأإآ', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);
