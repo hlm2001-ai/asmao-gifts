@@ -1,5 +1,5 @@
 import '../styles/admin.css';
-import { BUILTIN_MUSIC, ENVELOPES, LIMITS, OCCASIONS, cleanYouTube, sealLetter, sealUrl } from '../shared/options.js';
+import { BUILTIN_MUSIC, DEFAULT_MUSIC, ENVELOPES, LIMITS, OCCASIONS, cleanYouTube, sealLetter, sealUrl } from '../shared/options.js';
 import { fit, h, icon } from '../client/dom.js';
 import { lang, setLang, t as words } from '../client/i18n.js';
 import { scallop } from '../client/scallop.js';
@@ -54,6 +54,7 @@ function playButton(source) {
   const paint = () => { el.replaceChildren(icon(el.dataset.on ? STOP : PLAY, 22, true)); el.setAttribute('aria-label', el.dataset.on ? s().stop : s().play); };
   paint(); return el;
 }
+const trackName = (id) => `${s().track} ${id.slice(-2)}`;
 const musicUrl = (id) => (id === 'none' ? null : BUILTIN_MUSIC.includes(id) ? `/music/${id}.mp3` : `/media/${id}`);
 
 // ---- signing in
@@ -135,19 +136,19 @@ async function soundsPage() {
       : empty(s().emptySounds, s().emptySoundsHint));
   };
   draw();
-  return () => frame('sounds', s().sounds, h('div', { class: 'narrow' }, h('p', { class: 'quiet' }, s().soundsHint), h('h2', {}, s().mySounds), mine, h('h2', {}, s().builtin), h('ul', { class: 'sounds' }, BUILTIN_MUSIC.map((m) => row(s()[m], () => `/music/${m}.mp3`)))),
+  return () => frame('sounds', s().sounds, h('div', { class: 'narrow' }, h('p', { class: 'quiet' }, s().soundsHint), h('h2', {}, s().mySounds), mine, h('h2', {}, s().builtin), h('ul', { class: 'sounds' }, BUILTIN_MUSIC.map((m) => row(trackName(m), () => `/music/${m}.mp3`)))),
     button(s().addSound, 'primary', () => soundDialog((made) => { sounds.unshift({ ...made, used: 0 }); draw(); })));
 }
 
 // ---- creating and editing
 const DRAFT = 'asmao-draft';
-const blank = () => ({ to: '', from: '', occasion: 'birthday', date: '', message: '', envelope: 'orange', music: 'piano', youtube: '', photos: [] });
+const blank = () => ({ to: '', from: '', occasion: 'birthday', date: '', message: '', envelope: 'orange', music: DEFAULT_MUSIC, youtube: '', photos: [] });
 const readDraft = () => { try { return { ...blank(), ...JSON.parse(sessionStorage.getItem(DRAFT)) }; } catch { return blank(); } };
 
 async function giftPage(id) {
   const [sounds, gift] = await Promise.all([api('GET', 'sounds'), id ? api('GET', `gifts/${id}`) : readDraft()]);
   gift.date ||= ''; gift.youtube ||= '';
-  if (gift.music !== 'none' && !BUILTIN_MUSIC.includes(gift.music) && !sounds.some((x) => x.id === gift.music)) gift.music = 'piano';
+  if (gift.music !== 'none' && !BUILTIN_MUSIC.includes(gift.music) && !sounds.some((x) => x.id === gift.music)) gift.music = DEFAULT_MUSIC;
   const remember = () => { if (!id) sessionStorage.setItem(DRAFT, JSON.stringify(gift)); paint(); };
   const field = (key, label, control, extra) => { control.id = `f-${key}`; return h('div', { class: `field ${key}` }, h('div', { class: 'label' }, h('label', { for: control.id }, label), extra), control); };
   const bind = (key, control) => { control.value = gift[key]; control.addEventListener('input', () => { gift[key] = control.value; control.removeAttribute('aria-invalid'); remember(); }); return control; };
@@ -167,12 +168,13 @@ async function giftPage(id) {
   };
   const select = h('select', { onchange: () => { gift.music = select.value; silence(); remember(); } });
   const fillMusic = () => {
-    select.replaceChildren(h('optgroup', { label: s().builtin }, BUILTIN_MUSIC.map((m) => h('option', { value: m }, s()[m]))), sounds.length ? h('optgroup', { label: s().mySounds }, sounds.map((x) => h('option', { value: x.id }, x.name))) : '', h('option', { value: 'none' }, s().none));
+    select.replaceChildren(h('optgroup', { label: s().builtin }, BUILTIN_MUSIC.map((m) => h('option', { value: m }, trackName(m)))), sounds.length ? h('optgroup', { label: s().mySounds }, sounds.map((x) => h('option', { value: x.id }, x.name))) : '', h('option', { value: 'none' }, s().none));
     select.value = gift.music;
   };
   fillMusic();
-  const music = h('div', { class: 'field music' }, h('div', { class: 'label' }, h('label', { for: 'f-music' }, s().music), button(s().addSound, 'link', () => soundDialog((made) => { sounds.unshift({ ...made, used: 0 }); gift.music = made.id; fillMusic(); remember(); }))),
-    h('div', { class: 'pair' }, select, playButton(() => musicUrl(gift.music))));
+  const music = h('div', { class: 'field music' }, h('div', { class: 'label' }, h('label', { for: 'f-music' }, s().music)),
+    h('div', { class: 'pair' }, select, playButton(() => musicUrl(gift.music))),
+    button(`+ ${s().addOwn}`, 'drop', () => soundDialog((made) => { sounds.unshift({ ...made, used: 0 }); gift.music = made.id; fillMusic(); remember(); })));
   select.id = 'f-music';
 
   // photos

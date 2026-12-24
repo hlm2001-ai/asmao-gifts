@@ -1,7 +1,8 @@
 // Everything the dashboard, the gift page and the Worker must agree on.
 export const OCCASIONS = ['birthday', 'graduation', 'wedding', 'congrats', 'thanks', 'love', 'surprise'];
 export const ENVELOPES = ['orange', 'yellow', 'beige'];
-export const BUILTIN_MUSIC = ['piano', 'harp', 'strings'];
+export const BUILTIN_MUSIC = Array.from({ length: 11 }, (_, i) => `track-${String(i + 1).padStart(2, '0')}`);
+export const DEFAULT_MUSIC = BUILTIN_MUSIC[0];
 export const LIMITS = { name: 40, message: 1200, caption: 40, sound: 60, photos: 6, audioBytes: 20 * 1024 * 1024, imageBytes: 5 * 1024 * 1024 };
 
 const SEAL = new Set([...'ابتثجحخدذرزسشصضطظعغفقكلمنهويأإآ', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);

@@ -1,7 +1,7 @@
 import '../styles/gift.css';
 import QRCode from 'qrcode';
 import { BUILTIN_MUSIC, sealUrl } from '../shared/options.js';
-import { isMuted, musicLevel, prepareMusic, rewindMusic, setMuted, sound, startMusic } from './audio.js';
+import { isMuted, prepareMusic, setMuted, sound, startMusic, stopMusic, unlockSound } from './audio.js';
 import { fit, h, icon, wait } from './dom.js';
 import { dateParts, lang, setLang, t } from './i18n.js';
 import { scallop } from './scallop.js';
@@ -126,7 +126,7 @@ function pose() {
 
 async function receive() {
   if (stageName !== 'arrive') return;
-  stageName = 'sealed'; startMusic(); sound('ribbon');
+  stageName = 'sealed'; unlockSound(); sound('ribbon');
   el.arrive.classList.add('gone'); el.window.inert = false; el.envelope.classList.add('sealed-breath');
   const mine = run;
   await wait(calm ? 50 : 1100);
@@ -163,11 +163,11 @@ async function open() {
   const mine = run, gone = () => mine !== run, u = unit(), view = viewHeight();
   const glide = (node, to, duration, easing) => { const a = node.animate([{ transform: getComputedStyle(node).transform }, { transform: to }], { duration: calm ? 10 : duration, easing, fill: 'forwards' }); return a.finished.then(() => { node.style.transform = to; a.cancel(); }).catch(() => {}); };
   el.envelope.classList.remove('sealed-breath'); document.body.classList.add('opened');
-  sound('seal'); musicLevel(.62, 5);
+  startMusic(); sound('seal');
   el.envelope.querySelector('.wax').animate([{ transform: 'scale(1)' }, { transform: 'scale(.955)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
   if (!preview && giftId) fetch(`/api/gifts/${giftId}/opened`, { method: 'POST', keepalive: true }).catch(() => {});
 
-  // The envelope lowers a little, then the paper comes out slowly while the music lifts.
+  // The envelope lowers a little, then the paper comes out slowly with the music.
   const burstView = view * .6 - envelopeTop();
   glide(el.stage, camera(burstView), 1500, 'cubic-bezier(.45,.05,.3,1)'); keepAside(-burstView, 1500);
   await wait(calm ? 0 : 650); if (gone()) return;
@@ -176,7 +176,7 @@ async function open() {
   el.letter.style.transform = camera(el.letter.offsetHeight + 12 * u);
   const first = glide(el.letter, camera(Math.max(0, peek)), 4600, 'cubic-bezier(.4,.05,.65,.92)');
   await wait(calm ? 0 : 900); await Promise.race([confettiReady, wait(1500)]); if (gone()) return;
-  confetti?.play(); if (confetti) sound('burst'); musicLevel(.85, 3);
+  confetti?.play(); if (confetti) sound('burst');
   await first; if (gone()) return;
 
   // The rest of the letter follows, and the view travels up with it.
@@ -185,13 +185,13 @@ async function open() {
   keepAside(0, travel);
   await glide(el.stage, 'none', travel, RISE); if (gone()) return;
   el.stage.style.transform = ''; el.letter.style.transform = '';
-  stageName = 'read'; document.body.classList.remove('still'); musicLevel(.5, 6);
+  stageName = 'read'; document.body.classList.remove('still');
   const heading = el.letter.querySelector('h1'); heading.tabIndex = -1; heading.style.outline = 'none'; heading.focus({ preventScroll: true });
 
   function keepAside(y, duration) { const a = el.stage.querySelector('.aside'); if (a.offsetWidth) glide(a, camera(y), duration, duration > 3000 ? RISE : 'cubic-bezier(.45,.05,.3,1)'); }
 }
 
-function again() { scrollTo({ top: 0, behavior: 'instant' }); stageName = 'arrive'; rewindMusic(); sound('soft'); render(); }
+function again() { scrollTo({ top: 0, behavior: 'instant' }); stageName = 'arrive'; stopMusic(); render(); }
 
 let resizeTimer, lastWidth = innerWidth;
 addEventListener('resize', () => {

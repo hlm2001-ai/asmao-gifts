@@ -1,4 +1,4 @@
-import { BUILTIN_MUSIC, ENVELOPES, LIMITS, OCCASIONS, cleanYouTube } from '../shared/options.js';
+import { BUILTIN_MUSIC, DEFAULT_MUSIC, ENVELOPES, LIMITS, OCCASIONS, cleanYouTube } from '../shared/options.js';
 import { HttpError, line, paragraph, randomId, readBytes, sniff } from './util.js';
 
 const SCHEMA = [
@@ -6,6 +6,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', type TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, password_print TEXT NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS attempts (ip TEXT NOT NULL, at INTEGER NOT NULL)`,
+  // The first release had three other pieces.
+  `UPDATE gifts SET music = '${DEFAULT_MUSIC}' WHERE music IN ('piano', 'harp', 'strings')`,
   `CREATE INDEX IF NOT EXISTS gifts_created ON gifts (created DESC)`,
 ];
 let ready;
@@ -120,8 +122,8 @@ export async function renameSound(env, id, name) {
 }
 export async function deleteSound(env, id) {
   if (!isId(id) || !await env.DB.prepare(`SELECT 1 FROM media WHERE id = ? AND kind = 'sound'`).bind(id).first()) throw new HttpError(404, 'sound_not_found');
-  // Gifts already sent keep playing music: they fall back to the piano piece.
-  await env.DB.prepare(`UPDATE gifts SET music = 'piano' WHERE music = ?`).bind(id).run();
+  // Gifts already sent keep playing music: they fall back to the first track.
+  await env.DB.prepare(`UPDATE gifts SET music = ? WHERE music = ?`).bind(DEFAULT_MUSIC, id).run();
   await dropMedia(env, [id]);
 }
 async function dropMedia(env, ids) {

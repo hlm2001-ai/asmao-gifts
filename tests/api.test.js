@@ -23,7 +23,7 @@ const call = (method, path, { body, raw, headers = {}, as = cookie, origin = BAS
   headers: { ...(origin && { origin }), ...(as && { cookie: as }), ...(body && { 'content-type': 'application/json' }), ...headers },
 });
 const signIn = (password) => call('POST', '/api/admin/login', { body: { password }, as: null });
-const GIFT = { to: 'نور', from: 'سارة', occasion: 'birthday', date: '2026-12-23', message: 'كل عام وأنت بخير', envelope: 'orange', music: 'piano', youtube: '', photos: [] };
+const GIFT = { to: 'نور', from: 'سارة', occasion: 'birthday', date: '2026-12-23', message: 'كل عام وأنت بخير', envelope: 'orange', music: 'track-01', youtube: '', photos: [] };
 const make = async (over) => (await call('POST', '/api/admin/gifts', { body: { ...GIFT, ...over } })).json();
 const MP3 = new Uint8Array(5000).fill(7); MP3.set([0x49, 0x44, 0x33]);
 const JPG = new Uint8Array(900).fill(1); JPG.set([0xff, 0xd8, 0xff]);
@@ -91,7 +91,7 @@ test('sounds: add, use, rename, stream and delete', async () => {
   assert.equal((await call('PATCH', `/api/admin/sounds/${sound.id}`, { body: { name: 'لحن الصباح' } })).status, 200);
   assert.equal((await (await call('GET', '/api/admin/sounds')).json())[0].name, 'لحن الصباح');
   assert.equal((await call('DELETE', `/api/admin/sounds/${sound.id}`)).status, 200);
-  assert.equal((await (await call('GET', `/api/gifts/${gift.id}`)).json()).music, 'piano');
+  assert.equal((await (await call('GET', `/api/gifts/${gift.id}`)).json()).music, 'track-01');
   assert.equal((await call('GET', `/media/${sound.id}`)).status, 404);
 });
 

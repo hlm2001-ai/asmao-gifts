@@ -56,4 +56,4 @@ npx wrangler secret put ADMIN_PASSWORD
 
 **Security:** hashed sessions in an HttpOnly, Secure, SameSite=Strict cookie; sign-in attempts are limited; writes are accepted from the site's own pages only; file types are decided from their bytes; gift ids are random and excluded from search engines.
 
-**Music:** the three built-in pieces were composed for this project and rendered with the FluidR3 GM sound font (MIT licence).
+**Music:** the eleven built-in tracks are in `public/music`; the shop can add its own from the dashboard.

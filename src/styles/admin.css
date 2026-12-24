@@ -78,3 +78,4 @@ dialog.full { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-
   .sounds li { flex-wrap: wrap; } .sounds .acts { flex-basis: 100%; padding-inline-start: 62px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.music .drop { width: 100%; margin-top: 8px; justify-content: center; }
