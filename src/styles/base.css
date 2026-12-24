@@ -1,0 +1,27 @@
+@import '@fontsource/el-messiri/arabic-500.css';
+@import '@fontsource/el-messiri/latin-500.css';
+@import '@fontsource/el-messiri/arabic-600.css';
+@import '@fontsource/el-messiri/latin-600.css';
+@import '@fontsource/mirza/arabic-500.css';
+@import '@fontsource/mirza/latin-500.css';
+
+:root {
+  --ink: #542408; --orange: #b8460c; --orange-soft: #c95a1c; --cream: #fff8e6;
+  --card: #fffbf0; --card-edge: #f7e2a0; --beige: #f3e0c7; --line: #e2c7a2; --yellow: #fbe8a6;
+  --ui: 'El Messiri', 'Segoe UI', Tahoma, sans-serif; --text: 'Mirza', 'El Messiri', serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--ui); font-weight: 500; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, p, figure { margin: 0; }
+img { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--orange); }
+.cloth { background: #e0a45c url('/art/cloth.webp') 50% 0 / 176px; }
+.cloth-dark { background: #bc4a12 url('/art/cloth-dark.webp') 50% 0 / 176px; }
+.scallop { position: relative; }
+.scallop > .edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(90, 40, 5, .38)); }
+:where(.scallop > *) { position: relative; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

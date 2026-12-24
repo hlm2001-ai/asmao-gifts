@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "asmao-gifts",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // Static files. Pages and the API go through the Worker so they get security headers.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*", "!/assets/*", "!/art/*", "!/seal/*", "!/music/*"]
+  },
+  // No ids on purpose: Cloudflare creates both the first time the site is deployed.
+  "d1_databases": [{ "binding": "DB", "database_name": "asmao-gifts-db" }],
+  "kv_namespaces": [{ "binding": "MEDIA" }],
+  "observability": { "enabled": true }
+}
