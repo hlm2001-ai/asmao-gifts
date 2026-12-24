@@ -30,11 +30,11 @@ function sheet(shape) {
 }
 
 /**
- * @param {object} o width/height of the scene, `mouth` (y of the envelope opening), `env` [x,y,w,h], `seal` [x,y,r],
+ * @param {object} o width/height of the scene, `mouth` (y of the envelope opening), `env` [x,y,w,h],
  *   `from` [x0,x1] launch line, `clear` list of [x0,y0,x1,y1] zones where nothing may settle, `pixelRatio`, `count`.
  */
 export async function createConfetti(canvas, o) {
-  const { width, height, mouth, env, seal, from, clear, count = 330, pixelRatio = 2, seed = 7 } = o;
+  const { width, height, mouth, env, from, clear, count = 330, pixelRatio = 2, seed = 7 } = o;
   let state = seed;
   const random = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const between = (a, b) => a + (b - a) * random();
@@ -118,7 +118,7 @@ export async function createConfetti(canvas, o) {
   const shadows = new Mesh(shadowGeometry, shadowMaterial); shadows.frustumCulled = false; shadows.renderOrder = -1; scene.add(shadows);
 
   // ---- motion
-  const groundAt = (x, y) => (Math.hypot(x - seal[0], y - seal[1]) < seal[2] ? 20 : x > env[0] && x < env[0] + env[2] && y > env[1] && y < env[1] + env[3] ? 9 : 0);
+  const groundAt = (x, y) => (x > env[0] && x < env[0] + env[2] && y > env[1] && y < env[1] + env[3] ? 9 : 0);
   const normal = new Vector3(), along = new Vector3(), axis = new Vector3(), up = new Vector3(), turn = new Quaternion(), flat = new Quaternion();
   let time = 0;
   function step() {
@@ -149,7 +149,7 @@ export async function createConfetti(canvas, o) {
     }
   }
 
-  // Rehearse once and leave out the pieces that would settle on a name, the letter or the seal.
+  // Rehearse once and leave out the pieces that would settle on a name or on the letter.
   const saved = pieces.map((p) => ({ p: p.p.clone(), v: p.v.clone(), q: p.q.clone(), spin: p.spin.clone() }));
   // It runs in short slices so the page keeps answering touches meanwhile.
   while (time < 6.5) {

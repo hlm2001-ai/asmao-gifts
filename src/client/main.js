@@ -51,10 +51,16 @@ function envelope() {
     ? [h('p', { class: 'body greet' }, words.greeting[gift.occasion]), h('p', { class: 'when', dir: lang === 'en' ? 'ltr' : 'rtl' }, h('span', {}, words.occasion[gift.occasion]), h('b', {}, when.day), h('span', {}, when.month))]
     : h('p', { class: 'when plain', style: 'padding-top:calc(16 * var(--u))' }, words.greeting[gift.occasion]));
   return h('div', { class: `envelope ${gift.envelope}` },
-    picture(`/art/${gift.envelope}.webp`, 'paper', '', 1320, 1040), picture(sealUrl(gift.to), 'wax', '', 176, 176), before, after,
+    picture(`/art/${gift.envelope}-front.webp`, 'paper front', '', 1320, 1040), after,
+    picture(`/art/${gift.envelope}.webp`, 'paper closed', '', 1320, 1040),
+    // the flap as it looks while closed: it turns on its top edge and takes the seal and the name with it
+    h('div', { class: 'lid' }, picture(`/art/${gift.envelope}-lid.webp`, 'paper', '', 1320, 1040), picture(sealUrl(gift.to), 'wax', '', 176, 176), before),
     h('p', { class: 'low body' }, `${words.from} `, h('bdi', {}, gift.from)),
     h('button', { type: 'button', class: 'press', 'aria-label': words.openSeal, onclick: open }));
 }
+
+/** What an open envelope shows behind the letter: its lining and the raised flap. */
+const lining = () => h('div', { class: 'lining', 'aria-hidden': 'true' }, picture(`/art/${gift.envelope}-in.webp`, 'paper', '', 1320, 1040), picture(`/art/${gift.envelope}-flap.webp`, 'raised', '', 1320, 720));
 
 function letter() {
   const words = t();
@@ -101,9 +107,9 @@ function render() {
   if (!gift) return home();
   dropConfetti(); run++;
   const words = t();
-  el = { letter: letter(), envelope: envelope(), name: nameCard() };
+  el = { letter: letter(), envelope: envelope(), lining: lining(), name: nameCard() };
   el.pocket = h('div', { class: 'pocket' }, el.letter, el.name);
-  el.stack = h('div', { class: 'stack' }, el.pocket, el.envelope);
+  el.stack = h('div', { class: 'stack' }, el.lining, el.pocket, el.envelope);
   el.stage = h('div', { class: 'stage' }, el.stack,
     edge(h('aside', { class: 'aside' }, logo(), h('p', { class: 'head' }, words.gift), ornament(), h('p', { class: 'body' }, words.touch)), 16, 18), keepsakes());
   el.window = h('div', { class: 'window cloth' }, el.stage,
@@ -114,7 +120,7 @@ function render() {
   if (stageName === 'read') { document.body.className = 'opened'; showAfter(); el.arrive.remove(); el.name.remove(); }
   else { document.body.className = 'still'; pose(); if (stageName === 'sealed') { el.arrive.remove(); el.envelope.classList.add('sealed-breath'); } else { el.window.inert = true; stageName = 'arrive'; } setTimeout(makeConfetti, 900); }
 }
-const showAfter = () => { el.envelope.querySelector('.before').classList.add('off'); el.envelope.querySelector('.after').classList.remove('off'); };
+const showAfter = () => { el.stack.classList.add('unsealed'); el.envelope.querySelector('.after').classList.remove('off'); };
 
 // ---- choreography
 const viewHeight = () => el.window.clientHeight;
@@ -152,15 +158,33 @@ async function buildConfetti(mine) {
     const canvas = h('canvas', { class: 'confetti', 'aria-hidden': 'true', style: `top:${top}px;width:${el.window.clientWidth}px;height:${view + above}px` });
     el.stage.append(canvas);
     const letterTop = (el.stack.offsetTop - top) / u, wide = W > 700;
-    const zones = [[x + 26, letterTop + 12, x + 318, mouth], [x + 74, mouth, x + 270, mouth + 90], [x + 116, mouth + 105, x + 228, mouth + 218], [x + 90, mouth + 208, x + 254, mouth + 250]];
+    const zones = [[x + 26, letterTop + 12, x + 318, mouth], [x + 26, mouth, x + 318, mouth + 60], [x + 74, mouth + 60, x + 270, mouth + 130], [x + 84, mouth + 130, x + 260, mouth + 250]];
     if (wide) { const a = el.stage.querySelector('.aside'); const ax = a.offsetLeft / u, ay = (a.offsetTop - top) / u; zones.push([ax + 14, ay + 14, ax + a.offsetWidth / u - 14, ay + a.offsetHeight / u - 14]); }
-    const made = await createConfetti(canvas, { width: W, height: H, mouth, env: [x, mouth, 344, 246], seal: [x + 172, mouth + 161, 44], from: [x + 49, x + 295], clear: zones,
+    const made = await createConfetti(canvas, { width: W, height: H, mouth, env: [x, mouth, 344, 246], from: [x + 49, x + 295], clear: zones,
       count: wide ? 460 : 340, pixelRatio: Math.min(window.devicePixelRatio || 1, wide ? 1.5 : 2) * u, seed: 1 + Math.floor(Math.random() * 1e6) });
     if (mine === build) confetti = made; else { made.dispose(); canvas.remove(); }
   } catch (error) { console.warn('confetti', error); document.querySelector('canvas.confetti')?.remove(); }
 }
 const shift = () => new DOMMatrix(getComputedStyle(el.stack).transform).m41;
 function dropConfetti() { build++; confetti?.dispose(); confetti = null; document.querySelector('canvas.confetti')?.remove(); }
+
+/** The flap lifts on its top edge, passes the upright position and settles open above the envelope. */
+async function openFlap(gone) {
+  const lid = el.envelope.querySelector('.lid'), raised = el.lining.querySelector('.raised'), closed = el.envelope.querySelector('.closed');
+  await Promise.race([Promise.all([...el.stack.querySelectorAll('.paper, .raised')].map((i) => i.decode())), wait(2500)]).catch(() => {});
+  if (gone()) return;
+  if (calm) return showAfter();
+  const turn = (node, from, to, dim, duration, easing) => node.animate([
+    { transform: `perspective(${1250 * unit()}px) rotateX(${from}deg)`, filter: `brightness(${dim[0]})` },
+    { transform: `perspective(${1250 * unit()}px) rotateX(${to}deg)`, filter: `brightness(${dim[1]})` }], { duration, easing, fill: 'both' });
+  el.stack.classList.add('lifting');
+  closed.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+  await turn(lid, 0, 90, [1, .78], 950, 'cubic-bezier(.55,.05,.85,.6)').finished; if (gone()) return;
+  lid.style.visibility = 'hidden'; raised.style.visibility = 'visible';
+  const up = turn(raised, -90, 0, [.62, 1], 1150, 'cubic-bezier(.15,.5,.3,1)');
+  await up.finished; if (gone()) return;
+  showAfter(); up.cancel(); raised.style.visibility = '';
+}
 
 const RISE = 'cubic-bezier(.4,.05,.3,1)';
 async function open() {
@@ -173,11 +197,12 @@ async function open() {
   el.envelope.querySelector('.wax').animate([{ transform: 'scale(1)' }, { transform: 'scale(.955)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
   if (!preview && giftId) fetch(`/api/gifts/${giftId}/opened`, { method: 'POST', keepalive: true }).catch(() => {});
 
-  // First the envelope lowers a little and a small card rises out of it, slowly, with the name alone.
+  // The envelope lowers a little and its flap opens. Then a small card rises out of it, slowly, with the name alone.
   const burstView = view * .6 - envelopeTop();
   glide(el.stage, camera(burstView), 1500, 'cubic-bezier(.45,.05,.3,1)'); keepAside(-burstView, 1500);
-  await wait(calm ? 0 : 650); if (gone()) return;
-  showAfter(); sound('paper');
+  await wait(calm ? 0 : 380); if (gone()) return;
+  sound('paper'); await openFlap(gone); if (gone()) return;
+  sound('paper');
   const rising = glide(el.name, camera(0), 3400, 'cubic-bezier(.35,.08,.3,1)');
   await wait(calm ? 0 : 800); await Promise.race([confettiReady, wait(1500)]); if (gone()) return;
   confetti?.play(); if (confetti) sound('burst');
@@ -187,7 +212,7 @@ async function open() {
   el.name.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 10 : 1000, easing: 'ease-in', fill: 'forwards' });
   glide(el.name, `translateY(${(-70 * u).toFixed(1)}px) scale(1.2)`, 1050, 'cubic-bezier(.5,0,.6,1)').then(() => el.name.remove());
   await wait(calm ? 0 : 650); if (gone()) return;
-  sound('paper'); el.letter.style.transform = camera(el.letter.offsetHeight + 30 * u);
+  sound('paper'); el.letter.style.transform = camera(el.letter.offsetHeight + 66 * u);
 
   // The view travels up with the letter; its words appear once it is nearly in place.
   const travel = 4200 + Math.min(2000, el.letter.offsetHeight * 1.2);
@@ -229,7 +254,7 @@ async function start() {
     } catch { return plainCard(t().failed, t().failedHint, h('button', { type: 'button', class: 'button', onclick: () => location.reload() }, t().retry)); }
   }
   prepareMusic(gift.music === 'none' ? null : BUILTIN_MUSIC.includes(gift.music) ? `/music/${gift.music}.mp3` : `/media/${gift.music}`);
-  for (const src of [`/art/${gift.envelope}.webp`, sealUrl(gift.to)]) new Image().src = src;
+  for (const src of [...['', '-front', '-lid', '-in', '-flap'].map((part) => `/art/${gift.envelope}${part}.webp`), sealUrl(gift.to)]) new Image().src = src;
   await Promise.race([Promise.all(['600 40px "El Messiri"', '500 20px "Mirza"'].map((f) => document.fonts.load(f, 'هديةA'))), wait(2500)]).catch(() => {});
   render();
 }

@@ -43,8 +43,8 @@ body.still { overflow: hidden; }
 .still .window { height: var(--view); }
 .stage { position: relative; padding-top: calc(108 * var(--u)); will-change: transform; }
 .stack { position: relative; width: calc(344 * var(--u)); margin: 0 auto; z-index: 2; }
-.pocket { position: relative; clip-path: inset(-400px -400px 0 -400px); }
-.letter { width: calc(330 * var(--u)); min-height: calc(560 * var(--u)); margin: 0 auto; padding: calc(130 * var(--u)) calc(38 * var(--u)) calc(64 * var(--u)); text-align: center; will-change: transform; }
+.pocket { position: relative; z-index: 1; clip-path: inset(-400px -400px 0 -400px); }
+.letter { width: calc(330 * var(--u)); min-height: calc(672 * var(--u)); margin: 0 auto; padding: calc(130 * var(--u)) calc(38 * var(--u)) calc(176 * var(--u)); text-align: center; will-change: transform; }
 .letter .bow { position: absolute; width: calc(196 * var(--u)); top: calc(-62 * var(--u)); left: 50%; margin-left: calc(-98 * var(--u)); }
 .letter h1 { font-size: calc(38 * var(--u)); white-space: nowrap; overflow: hidden; }
 .letter .words { font-size: calc(22 * var(--u)); line-height: 1.8; margin: calc(6 * var(--u)) 0 calc(14 * var(--u)); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
@@ -55,14 +55,14 @@ body.still { overflow: hidden; }
 .letter > .words, .letter > .orn, .letter > .sign, .letter > .by { transition: opacity 1.6s ease, filter 1.6s ease; }
 .letter > .orn { transition-delay: .7s; } .letter > .sign { transition-delay: 1s; } .letter > .by { transition-delay: 1.3s; }
 .letter.blank > .words, .letter.blank > .orn, .letter.blank > .sign, .letter.blank > .by { opacity: 0; filter: blur(5px); transition: none; }
-.namecard { position: absolute !important; bottom: 0; left: 50%; width: calc(262 * var(--u)); margin-left: calc(-131 * var(--u)); padding: calc(24 * var(--u)) calc(26 * var(--u)) calc(42 * var(--u)); text-align: center; will-change: transform; }
+.namecard { position: absolute !important; bottom: 0; left: 50%; width: calc(262 * var(--u)); margin-left: calc(-131 * var(--u)); padding: calc(24 * var(--u)) calc(26 * var(--u)) calc(150 * var(--u)); text-align: center; will-change: transform; }
 .namecard .body { font-size: calc(20 * var(--u)); line-height: 1.4; }
 .namecard .name { font-size: calc(54 * var(--u)); line-height: 1.5; white-space: nowrap; overflow: hidden; }
 
-.envelope { position: relative; z-index: 2; width: 100%; height: calc(246 * var(--u)); margin-top: calc(-22 * var(--u)); }
-.envelope .paper { position: absolute; width: calc(436.6 * var(--u)); height: auto; max-width: none; left: calc(-46.3 * var(--u)); top: calc(-49 * var(--u)); right: auto; }
+.envelope { position: relative; z-index: 2; width: 100%; height: calc(246 * var(--u)); margin-top: calc(-150 * var(--u)); }
+.lining .paper, .envelope .paper { position: absolute; width: calc(436.6 * var(--u)); height: auto; max-width: none; left: calc(-46.3 * var(--u)); top: calc(-49 * var(--u)); right: auto; }
 .envelope .wax { position: absolute; width: calc(58.2 * var(--u)); height: auto; left: calc(142.9 * var(--u)); top: calc(132.3 * var(--u)); right: auto; }
-.envelope .flap, .envelope .low { position: absolute; left: 20%; right: 20%; text-align: center; color: var(--cream); transition: opacity .8s; }
+.envelope .flap, .envelope .low { position: absolute; pointer-events: none; left: 20%; right: 20%; text-align: center; color: var(--cream); transition: opacity .8s; }
 .envelope .flap { top: calc(3 * var(--u)); }
 .envelope .low { left: 6%; right: 6%; bottom: calc(6 * var(--u)); font-size: calc(20 * var(--u)); white-space: nowrap; overflow: hidden; }
 .envelope .flap .body { font-size: calc(17 * var(--u)); line-height: 1.5; }
@@ -73,6 +73,15 @@ body.still { overflow: hidden; }
 .envelope .when.plain { font-size: calc(26 * var(--u)); }
 .envelope.yellow, .envelope.beige { --cream: #6b2a06; }
 .envelope .off { opacity: 0; }
+.envelope .flap.after { top: calc(146 * var(--u)); }
+.envelope .after .when b { font-size: calc(40 * var(--u)); }
+.envelope .front, .lining { opacity: 0; }
+.lining { position: absolute; z-index: 0; bottom: 0; left: 0; width: 100%; height: calc(246 * var(--u)); }
+.lining .raised { position: absolute; width: calc(436.6 * var(--u)); height: auto; max-width: none; left: calc(-46.3 * var(--u)); top: calc(-225 * var(--u)); transform-origin: 50% 94.444%; visibility: hidden; }
+.envelope .lid { position: absolute; inset: 0; transform-origin: 50% 0; }
+.lifting .front, .lifting .lining, .unsealed .front, .unsealed .lining { opacity: 1; }
+.unsealed .raised { visibility: visible; }
+.unsealed .closed, .unsealed .lid { visibility: hidden; }
 .envelope .press { position: absolute; width: calc(112 * var(--u)); height: calc(112 * var(--u)); left: calc(116 * var(--u)); top: calc(105 * var(--u)); border: 0; padding: 0; border-radius: 50%; background: none; }
 .envelope .press::after { content: ''; position: absolute; inset: calc(12 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255, 252, 235, .55), rgba(255, 246, 214, 0) 62%); opacity: 0; animation: shine 3.2s ease-in-out infinite; }
 @keyframes shine { 0%, 55%, 100% { opacity: 0; transform: scale(.9); } 75% { opacity: 1; transform: scale(1.03); } }
